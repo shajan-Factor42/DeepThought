@@ -37,13 +37,14 @@ The Deep Thought connector lets you run your advertising from a conversation wit
 
 ## How to add it to Claude
 
-1. In Claude, open **Settings**, then **Connectors**.
-2. Choose **Add custom connector**. Name it **Deep Thought** and enter this address: `https://mcp.deepthought.marketing/mcp`
-3. Leave any OAuth client ID and secret fields blank, then select **Add** and **Connect**.
-4. Sign in with your **Deep Thought business account** and allow access.
-5. Start a new conversation and ask for a plan.
+Deep Thought is listed in Claude's directory.
 
-Once Deep Thought is listed in Claude's connector directory, you'll be able to add it from there instead of typing the address.
+1. Open [Deep Thought Digital Marketing in Claude's directory](https://claude.ai/plugins/id/plugin_01CRQz5LuKmijJNKgrcQjV27) (or search the directory for "Deep Thought Digital Marketing").
+2. Select **Connect**.
+3. Sign in with your **Deep Thought business account** and allow access.
+4. Start a new conversation and ask for a plan.
+
+**Adding it by address instead:** in Claude, open **Settings**, then **Connectors**, choose **Add custom connector**, name it **Deep Thought** and enter `https://mcp.deepthought.marketing/mcp`. Leave any OAuth client ID and secret fields blank, then select **Add** and **Connect**. If you added it this way before, remove that copy and connect from the directory instead, so you don't have two.
 
 Using ChatGPT, Gemini or another AI tool? See [Deep Thought for AI assistants](ai-assistants.html).
 

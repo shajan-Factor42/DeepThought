@@ -41,7 +41,7 @@ The connector address is the same everywhere:
 
 ## Claude
 
-Full steps, examples and troubleshooting are on our [Deep Thought for Claude](claude-connector.html) page. In short: in Claude, open **Settings**, then **Connectors**, choose **Add custom connector**, name it **Deep Thought**, paste the address above and sign in with your Deep Thought account.
+Full steps, examples and troubleshooting are on our [Deep Thought for Claude](claude-connector.html) page. In short: open [Deep Thought Digital Marketing in Claude's directory](https://claude.ai/plugins/id/plugin_01CRQz5LuKmijJNKgrcQjV27), select **Connect** and sign in with your Deep Thought account.
 
 ## ChatGPT
 
