@@ -1,10 +1,10 @@
 ---
 title: "Terms of Use"
 slug: terms
-description: "The terms that apply when you use the deepthought.marketing website, operated by Deep Thought Digital Marketing."
-updated: 2026-09-26
+description: "The terms that apply when you use the deepthought.marketing website, operated by Deep Thought Digital Marketing, a brand of Factor 42 Media."
+updated: 2026-12-05
 ---
-These terms apply to your use of deepthought.marketing (the "site"), operated by Deep Thought Digital Marketing ("Deep Thought", "we", "us"). By using the site, you agree to them. If you do not agree, please do not use the site.
+These terms apply to your use of deepthought.marketing (the "site"), operated by Deep Thought Digital Marketing, a brand of Factor 42 Media ("Deep Thought", "we", "us"). By using the site, you agree to them. If you do not agree, please do not use the site.
 
 These terms cover the website only. If you buy services from us, your service agreement or order governs those services, and it takes priority over these terms if the two conflict.
 

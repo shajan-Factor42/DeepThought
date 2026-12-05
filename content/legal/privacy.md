@@ -2,9 +2,9 @@
 title: "Privacy Policy"
 slug: privacy
 description: "How Deep Thought Digital Marketing collects, uses and protects information when you visit deepthought.marketing, use our connector for AI assistants such as Claude, ChatGPT and Gemini, or contact us."
-updated: 2026-11-04
+updated: 2026-12-05
 ---
-This policy explains what information Deep Thought Digital Marketing ("Deep Thought", "we", "us") collects when you visit deepthought.marketing, fill in one of our forms, use our Deep Thought connector for AI assistants, or contact us, and what we do with it. It covers this website and that connector. If you become a customer, your service agreement and any separate terms for our campaign platform also apply.
+This policy explains what information Deep Thought Digital Marketing, a brand of Factor 42 Media ("Deep Thought", "we", "us"), collects when you visit deepthought.marketing, fill in one of our forms, use our Deep Thought connector for AI assistants, or contact us, and what we do with it. It covers this website and that connector. If you become a customer, your service agreement and any separate terms for our campaign platform also apply.
 
 ## Information you give us
 
