@@ -43,6 +43,9 @@ OPENAI_APPS_CHALLENGE = "16pij1k1Fc2a-zzz8cVh5WaRf8W6Qo8gxKeHXo7fSnw"
 MUSE_CHALLENGE = "ac7c4b9e699c2a879504fc5fb8b8c1b17f65a5cdba97e46589c104ad78f152c1"
 # Glama directory ownership claim token (served at /.well-known/glama.json). Keep it published to stay verified.
 GLAMA_CLAIM = "glama_claim_Zj8sE36DdZG1GIivLRDkeWolJPE2fiza"
+# Reviewer sandbox (src/sandbox.js, 2026-12-05): turns on when the SANDBOX_API_KEY Worker secret is set (32+ characters,
+# Cloudflare → Workers → deepthought-chat → Settings → Variables and Secrets). Media plans per day for that key:
+SANDBOX_DAILY_LIMIT = "25"
 # Daily chat digest: who it goes to, and who it's from. The "from" domain must be verified
 # in Resend (resend.com → Domains). Comma-separate several recipients.
 DIGEST_TO = "shajan@deepthought.marketing"

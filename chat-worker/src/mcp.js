@@ -27,6 +27,7 @@ import { CHANNELS, pricing } from "./catalog.js";
 import { OPTIONS, LOW_BUDGET, readBudget, parsePlan, publicPlan, forecastText, askClaude, rewritePlan, planEmailHtml, resend } from "./plan.js";
 import { userFromRequest, unauthorized } from "./auth.js";
 import { ADOPS_TOOLS, ADOPS_TOOL_NAMES, adopsOn, runAdopsTool } from "./adops.js";
+import { sandboxUser, sandboxOverLimit, bannered } from "./sandbox.js";
 
 const SUPPORTED = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const SERVER = { name: "deep-thought", title: "Deep Thought Marketing", version: "1.0.0" };
@@ -34,7 +35,9 @@ const PHONE = "770-299-9583";
 
 const INSTRUCTIONS = `Deep Thought (deepthought.marketing) is a done-for-you digital marketing service for small and local businesses, based in Gwinnett County, GA, serving clients nationwide. Use build_media_plan when someone wants advice on where to advertise or how to split an ad budget. Ask for anything required that the person hasn't given (what the business does, town or ZIP, goal, monthly ad budget in dollars) before calling it. Present the plan in plain English. Plans are starting suggestions and estimates, not quotes or promises of results. After showing a plan, ask the person if they'd like Deep Thought to set up the campaign. If they say yes, call request_campaign_setup and give them the sign-up link it returns.`;
 const INSTRUCTIONS_ADOPS = `Deep Thought (deepthought.marketing) is a done-for-you digital marketing service for small and local businesses, based in Gwinnett County, GA, serving clients nationwide. The person is signed in with their Deep Thought account, so you can plan, submit and manage their campaigns here. Use build_media_plan when someone wants advice on where to advertise or how to split an ad budget; ask for anything required that they haven't given (what the business does, town or ZIP, goal, monthly ad budget in dollars). Present plans in plain English; they are estimates, not quotes or promises of results. After a plan, ask if they'd like Deep Thought to run it; if yes, use submit_campaign. If submit_campaign says no card is on file, saving the card is step 2: present its link as the clear next action (not a footnote), and when the person says they've saved it, call add_payment_card to confirm it went through. A person on the Deep Thought team reviews every new campaign and every change before it goes live, usually within 1 business day; say so. Approved campaigns are billed monthly (first charge when the team approves, month to month, cancel anytime); say so before submitting. submit_campaign, request_change and pause_ads must be called once without confirmed to get a summary, shown to the person, and again with confirmed: true only after they clearly say yes. Pausing takes effect right away. Use my_campaigns for status and campaign_results for numbers. Never invent results.`;
-const toolsFor = (env) => (adopsOn(env) ? [...TOOLS.filter((t) => t.name !== "request_campaign_setup"), ...ADOPS_TOOLS] : TOOLS);
+/** The full campaign toolset when AdOps.rocks is linked, and always for the sandbox account (sandbox.js). */
+const managed = (env, user) => adopsOn(env) || !!(user && user.sandbox);
+const toolsFor = (env, user) => (managed(env, user) ? [...TOOLS.filter((t) => t.name !== "request_campaign_setup"), ...ADOPS_TOOLS] : TOOLS);
 
 const money = (n) => "$" + Math.round(n).toLocaleString("en-US");
 const article = (w) => (/^(hvac|[aeio]|u(?!ni|s[eu]))/i.test(String(w).trim()) ? "An" : "A");
@@ -155,7 +158,8 @@ async function buildMediaPlan(args, env, ctx, key, user) {
   const r = readPlanArgs(args, user);
   if (r.error) return toolError(r.error);
   if (!key) return toolError(`The plan builder isn't available right now. You can build a plan at https://deepthought.marketing/digital-media-plan-builder.html or call ${PHONE}.`);
-  if (await overDailyLimit(env)) return toolError(`Deep Thought's plan builder has hit its limit for today. Please try again tomorrow, use https://deepthought.marketing/digital-media-plan-builder.html, or call ${PHONE}.`);
+  if (user && user.sandbox && (await sandboxOverLimit(env))) return toolError("The sandbox plan builder has hit its limit for today. The other tools still work; try build_media_plan again tomorrow.");
+  if (!(user && user.sandbox) && await overDailyLimit(env)) return toolError(`Deep Thought's plan builder has hit its limit for today. Please try again tomorrow, use https://deepthought.marketing/digital-media-plan-builder.html, or call ${PHONE}.`);
   const { input } = r;
   const price = pricing(env);
   let plan;
@@ -174,19 +178,22 @@ async function buildMediaPlan(args, env, ctx, key, user) {
   const site = env.SITE || "https://deepthought.marketing";
   const at = new Date().toISOString();
   const work = [];
-  if (env.CHAT_LOG) {
+  // Sandbox: keep only the "latest plan" record (submit_campaign reads it); no plan log, no emails.
+  if (user && user.sandbox) {
+    if (env.CHAT_LOG) work.push(env.CHAT_LOG.put(`ol:${input.email}`, JSON.stringify({ at, input, plan }), { expirationTtl: 7 * 24 * 3600 }));
+  } else if (env.CHAT_LOG) {
     work.push(env.CHAT_LOG.put(`m:${dayKey()}-${Math.random().toString(36).slice(2, 12)}`, JSON.stringify({ at, source: "claude-connector", input, plan }), { expirationTtl: 90 * 24 * 3600 }));
     if (input.email) work.push(env.CHAT_LOG.put(`ol:${input.email}`, JSON.stringify({ at, input, plan }), { expirationTtl: 30 * 24 * 3600 }));
   }
   const from = env.PLAN_FROM || "Deep Thought Marketing <plans@deepthought.marketing>";
   const replyTo = env.PLAN_REPLY_TO || "shajan@deepthought.marketing";
-  if (input.email) work.push(resend(env, { from, to: [input.email], reply_to: replyTo, subject: `Your digital media plan for ${input.business}`, html: planEmailHtml(pub, input, site) }));
+  if (input.email && !user.sandbox) work.push(resend(env, { from, to: [input.email], reply_to: replyTo, subject: `Your digital media plan for ${input.business}`, html: planEmailHtml(pub, input, site) }));
   const notify = (env.PLAN_NOTIFY_TO || env.DIGEST_TO || "").split(",").map((x) => x.trim()).filter(Boolean);
-  if (notify.length) work.push(resend(env, { from, to: notify, reply_to: input.email || replyTo, subject: `New media plan (Claude connector): ${input.business} (${input.trade}, ${input.location})`, html: planEmailHtml(plan, input, site, true) }));
+  if (notify.length && !user.sandbox) work.push(resend(env, { from, to: notify, reply_to: input.email || replyTo, subject: `New media plan (Claude connector): ${input.business} (${input.trade}, ${input.location})`, html: planEmailHtml(plan, input, site, true) }));
   ctx.waitUntil(Promise.all(work.map((p) => Promise.resolve(p).catch((e) => console.error("mcp plan side", e.message)))));
   return {
     content: [{ type: "text", text: planMarkdown(pub, input) }],
-    structuredContent: { ...pub, emailedTo: input.email || null, nextStep: adopsOn(env) ? "Ask if they'd like Deep Thought to run this campaign; if yes, call submit_campaign (summary first, then confirmed: true)." : "Ask if they'd like Deep Thought to set up this campaign; if yes, call request_campaign_setup." },
+    structuredContent: { ...pub, emailedTo: user.sandbox ? null : input.email || null, nextStep: managed(env, user) ? "Ask if they'd like Deep Thought to run this campaign; if yes, call submit_campaign (summary first, then confirmed: true)." : "Ask if they'd like Deep Thought to set up this campaign; if yes, call request_campaign_setup." },
   };
 }
 
@@ -247,18 +254,21 @@ async function handleOne(msg, env, ctx, key, user) {
         protocolVersion: SUPPORTED.includes(want) ? want : SUPPORTED[0],
         capabilities: { tools: { listChanged: false } },
         serverInfo: SERVER,
-        instructions: adopsOn(env) ? INSTRUCTIONS_ADOPS : INSTRUCTIONS,
+        instructions: managed(env, user) ? INSTRUCTIONS_ADOPS : INSTRUCTIONS,
       });
     }
     case "ping": return rpcResult(id, {});
-    case "tools/list": return rpcResult(id, { tools: toolsFor(env) });
+    case "tools/list": return rpcResult(id, { tools: toolsFor(env, user) });
     case "tools/call": {
       const name = params.name, args = params.arguments || {};
+      // Sandbox: request_campaign_setup would email the team, so it isn't offered; every reply carries the SANDBOX line.
+      if (user.sandbox && name === "request_campaign_setup") return rpcError(id, -32602, `Unknown tool: ${name}`);
+      const mark = user.sandbox ? bannered : (r) => r;
       try {
-        if (name === "build_media_plan") return rpcResult(id, await buildMediaPlan(args, env, ctx, key, user));
-        if (name === "list_channels") return rpcResult(id, listChannels(env));
+        if (name === "build_media_plan") return rpcResult(id, mark(await buildMediaPlan(args, env, ctx, key, user)));
+        if (name === "list_channels") return rpcResult(id, mark(listChannels(env)));
         if (name === "request_campaign_setup") return rpcResult(id, await campaignSetup(args, env, ctx, user));
-        if (ADOPS_TOOL_NAMES.has(name)) return rpcResult(id, await runAdopsTool(name, args, env, user));
+        if (ADOPS_TOOL_NAMES.has(name)) return rpcResult(id, mark(await runAdopsTool(name, args, env, user)));
         return rpcError(id, -32602, `Unknown tool: ${name}`);
       } catch (e) {
         console.error("mcp tool", name, e.message);
@@ -276,7 +286,8 @@ export async function handleMcp(request, env, ctx, key) {
   const headers = { "Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Expose-Headers": "WWW-Authenticate", "Cache-Control": "no-store" };
   if (request.method === "GET" || request.method === "DELETE") return new Response(null, { status: 405, headers: { Allow: "POST" } });
   if (request.method !== "POST") return new Response(null, { status: 405, headers: { Allow: "POST" } });
-  const user = await userFromRequest(request, env);
+  // The sandbox key (sandbox.js) is a non-OAuth login for directory reviewers such as Glama.
+  const user = (await sandboxUser(request, env)) || (await userFromRequest(request, env));
   if (!user) return unauthorized(new URL(request.url).origin);
   if (burst(request.headers.get("CF-Connecting-IP") || "unknown"))
     return new Response(JSON.stringify(rpcError(null, -32000, "Too many requests. Please try again in a few minutes.")), { status: 429, headers });

@@ -14,6 +14,7 @@
  * Response shapes are read loosely (id or order_id, url or checkout_url, ...) until we have samples.
  */
 import { CHANNELS } from "./catalog.js";
+import { sandboxApi, SandboxError } from "./sandbox.js";
 
 const PHONE = "770-299-9583";
 const CHANNEL_IDS = CHANNELS.map((c) => c.id);
@@ -26,12 +27,18 @@ const money = (n) => "$" + Math.round(Number(n) || 0).toLocaleString("en-US");
 const ymd = (d) => d.toISOString().slice(0, 10);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+const sandboxOrigin = (env) => { try { return new URL(env.CARD_RETURN_URL || "https://mcp.deepthought.marketing/card-saved").origin; } catch { return "https://mcp.deepthought.marketing"; } };
 export const adopsOn = (env) => !!(env.CONNECTOR_SHARED_SECRET && env.CONNECTOR_API_KEY);
 const review = (env) => env.REVIEW_TARGET || "1 business day";
 
 /* ---------- API client ---------- */
 class ApiError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 async function api(env, user, method, path, body, extraHeaders = {}) {
+  // Sandbox (sandbox.js, 2026-12-05): dummy backend, nothing reaches AdOps.rocks or Stripe.
+  if (user && user.sandbox) {
+    try { return await sandboxApi(env, user, method, path, body, sandboxOrigin(env)); }
+    catch (e) { if (e instanceof SandboxError) throw new ApiError(e.status, e.message); throw e; }
+  }
   const base = (env.ADOPS_API_BASE || "https://deepthought.adops.rocks/api/connector/").replace(/\/?$/, "/");
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20000);
@@ -287,7 +294,7 @@ async function addPaymentCard(env, user) {
 
 /** Run one AdOps tool. `user.uid` must be set (signed in through AdOps.rocks). */
 export async function runAdopsTool(name, args, env, user) {
-  if (!adopsOn(env)) return fail(`Campaign management in Claude isn't switched on yet. Call ${PHONE} and the team will help.`);
+  if (!adopsOn(env) && !(user && user.sandbox)) return fail(`Campaign management in Claude isn't switched on yet. Call ${PHONE} and the team will help.`);
   if (!user || !user.uid) return fail("To manage campaigns, reconnect Deep Thought with your Deep Thought account: in Claude, open Settings → Connectors, disconnect Deep Thought and connect it again.");
   const a = args && typeof args === "object" ? args : {};
   try {

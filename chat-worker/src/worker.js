@@ -29,6 +29,7 @@
 
 import { handlePlan, handlePlanChat } from "./plan.js";
 import { handleMcp } from "./mcp.js";
+import { handleSandboxCard } from "./sandbox.js";
 import { handleAuth, AUTH_PATHS, corsPreflight } from "./auth.js";
 
 const KNOWLEDGE_TTL = 600; // seconds
@@ -449,6 +450,8 @@ export default {
     if (url.pathname === "/.well-known/glama.json" && request.method === "GET")
       return env.GLAMA_CLAIM ? new Response(JSON.stringify({ $schema: "https://glama.ai/mcp/schemas/connector.json", claim: String(env.GLAMA_CLAIM).trim() }, null, 2), { status: 200, headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": "no-store" } }) : text("Not found", 404, {});
     // Where Stripe sends people after saving a card in the Claude connector (adops.js cardLink). 2026-11-03.
+    // Sandbox stand-in for the Stripe card page (sandbox.js, 2026-12-05). Saves a test card, charges nothing.
+    if (url.pathname === "/sandbox/card" && (request.method === "GET" || request.method === "POST")) return handleSandboxCard(request, env);
     if (url.pathname === "/card-saved" && request.method === "GET") return cardSavedPage(url.searchParams.has("canceled"));
     // Claude connector sign-in (OAuth, auth.js) and /mcp: open to any origin. 2026-10-25.
     if (AUTH_PATHS.has(url.pathname) || url.pathname === "/mcp") {

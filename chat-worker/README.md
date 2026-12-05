@@ -54,3 +54,13 @@ The team approves every new campaign and change before it goes live; `pause_ads`
 Without the secrets, the old email-code sign-in and `request_campaign_setup` keep working.
 Callback address registered with AdOps.rocks: `https://deepthought-chat.shajan.workers.dev/oauth/callback`
 (and `https://mcp.deepthought.marketing/oauth/callback`).
+
+## Reviewer sandbox (2026-12-05)
+
+For directory reviewers that can't do OAuth (Glama) or need a demo account (Claude, ChatGPT). `src/sandbox.js`.
+
+- **Turn on:** set the Worker secret `SANDBOX_API_KEY` (32+ random characters) in Cloudflare → Workers → deepthought-chat → Settings → Variables and Secrets. Change it to rotate; delete it to turn the sandbox off.
+- **Use:** call `/mcp` with `Authorization: Bearer <SANDBOX_API_KEY>` (or `X-API-Key: <SANDBOX_API_KEY>`). No sign-in page. Without the key, `/mcp` still answers 401, so Claude and ChatGPT keep using OAuth.
+- **What it is:** a demo account ("Sandbox Plumbing Co (demo)") with all 8 tools and one live demo campaign (SBX-1000) with made-up results. `submit_campaign`, `request_change`, `pause_ads` and `add_payment_card` work against dummy records in KV (`sbx:<id>`, 7 days). The card link opens `/sandbox/card`, a test page that saves "Test card •••• 4242"; an order submitted with it records a dummy charge. Every reply starts with a SANDBOX line.
+- **Never:** calls AdOps.rocks, Stripe, the leads sheet or Resend, and never reaches the team's review queue. `request_campaign_setup` isn't offered. `build_media_plan` runs the real plan engine (Haiku), capped at `SANDBOX_DAILY_LIMIT` (25) a day, and emails nobody.
+- **Quick test:** `curl -s -X POST https://mcp.deepthought.marketing/mcp -H "authorization: Bearer $KEY" -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"my_campaigns","arguments":{}}}'`
