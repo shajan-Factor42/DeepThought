@@ -25,7 +25,7 @@ import { join, resolve as resolvePath } from "node:path";
 import { pathToFileURL } from "node:url";
 import { render, templateFrom, findBlock } from "./dc.mjs";
 import { loadShell, page, SITE, BASE_SCOPE, esc } from "./shell.mjs";
-import { leadSection, secondOpinionPage, afterHero, heroCta, claudeBand } from "./leads.mjs";
+import { leadSection, secondOpinionPage, afterHero, heroCta, claudeHeroBadge } from "./leads.mjs";
 import { adPlanPage, AD_PLAN_FAQ } from "./adplan.mjs";
 import { aboutPage, ourStoryPage, aboutJsonLd } from "./about.mjs";
 
@@ -220,8 +220,8 @@ for (const def of PAGES) {
   if (def.transform) body = def.transform(body);
   if (def.file === "index.html" || def.file === "pricing.html")
     body = afterHero(def.file === "index.html" ? heroCta(body) : body, leadSection(LEADS_EP, def.file.replace(".html", "")), def.file);
-  // Claude directory listing strip, right under the home hero (2026-12-05).
-  if (def.file === "index.html") body = afterHero(body, claudeBand(), def.file);
+  // Claude directory listing: announcement pill at the top of the home hero (2026-12-05).
+  if (def.file === "index.html") body = claudeHeroBadge(body);
   if (body.includes("{{")) holes.push(def.file);
 
   const canonical = `${SITE}/${def.file}`;

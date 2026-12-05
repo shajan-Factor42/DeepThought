@@ -193,19 +193,20 @@ export function heroCta(html) {
  * published Claude directory listing so owners can connect in one click.
  */
 export const CLAUDE_LISTING = "https://claude.ai/plugins/id/plugin_01CRQz5LuKmijJNKgrcQjV27";
-export function claudeBand() {
-  return `<section id="in-claude" style="max-width:1100px; margin:0 auto; padding:28px 40px 0">
-  <div style="display:flex; flex-wrap:wrap; gap:16px 24px; align-items:center; justify-content:space-between; border:1px solid var(--border-subtle, #e2e8f0); border-radius:18px; padding:20px 24px; background:var(--surface-raised, #f8fafc)">
-    <div style="flex:1 1 320px">
-      <div style="font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--color-accent)">New: Deep Thought in Claude</div>
-      <p style="font-size:17px; line-height:1.5; color:var(--text-body); margin:6px 0 0">Plan, launch and check your ads from a chat with Claude. Connect your Deep Thought account in one click.</p>
-    </div>
-    <div style="display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center">
-      <a href="${CLAUDE_LISTING}" target="_blank" rel="noopener" data-lead-cta="home-claude-connect" style="display:inline-block; background:var(--color-accent); color:#fff; font-weight:700; font-size:16px; text-decoration:none; border-radius:12px; padding:12px 20px">Connect to Claude</a>
-      <a href="claude-connector.html" style="font-size:15px; font-weight:600; color:var(--color-accent); text-decoration:none">How it works &rarr;</a>
-    </div>
-  </div>
-</section>`;
+export function claudeHeroBadge(html) {
+  // Announcement pill at the top of the home hero, above the headline (Shajan, 2026-12-05: above the fold, prominent).
+  // The hero's small uppercase eyebrow line sits right above the headline; insert the pill before it.
+  const mark = html.indexOf('text-transform:uppercase; color:#7DD3FC">');
+  const at = mark === -1 ? -1 : html.lastIndexOf("<div", mark);
+  if (at === -1) throw new Error("index: hero eyebrow not found — site.zip changed");
+  const pill = `<a href="${CLAUDE_LISTING}" target="_blank" rel="noopener" data-lead-cta="hero-claude-connect" class="dt-claude-pill" style="display:inline-flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 26px; padding:7px 8px 7px 16px; border-radius:999px; background:rgba(255,255,255,0.10); border:1px solid rgba(125,211,252,0.55); box-shadow:0 0 0 4px rgba(0,98,255,0.18); color:#fff; text-decoration:none; font-size:15.5px; font-weight:600; line-height:1.3">
+    <span style="background:#7DD3FC; color:#0A0F1E; font-size:11.5px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; border-radius:999px; padding:4px 9px">New</span>
+    <span>Run your ads from Claude</span>
+    <span style="background:var(--color-accent, #0062FF); color:#fff; border-radius:999px; padding:7px 14px; font-weight:700; white-space:nowrap">Connect to Claude &rarr;</span>
+  </a>
+  <style>.dt-claude-pill:hover{background:rgba(255,255,255,0.16) !important}</style>
+  `;
+  return html.slice(0, at) + pill + html.slice(at);
 }
 
 /** Insert the lead band after the first section (the hero) of a page body. */
