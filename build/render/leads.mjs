@@ -188,6 +188,26 @@ export function heroCta(html) {
   return html;
 }
 
+/**
+ * "Deep Thought in Claude" strip under the home hero (Shajan, 2026-12-05): links to the
+ * published Claude directory listing so owners can connect in one click.
+ */
+export const CLAUDE_LISTING = "https://claude.ai/plugins/id/plugin_01CRQz5LuKmijJNKgrcQjV27";
+export function claudeBand() {
+  return `<section id="in-claude" style="max-width:1100px; margin:0 auto; padding:28px 40px 0">
+  <div style="display:flex; flex-wrap:wrap; gap:16px 24px; align-items:center; justify-content:space-between; border:1px solid var(--border-subtle, #e2e8f0); border-radius:18px; padding:20px 24px; background:var(--surface-raised, #f8fafc)">
+    <div style="flex:1 1 320px">
+      <div style="font-size:13px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; color:var(--color-accent)">New: Deep Thought in Claude</div>
+      <p style="font-size:17px; line-height:1.5; color:var(--text-body); margin:6px 0 0">Plan, launch and check your ads from a chat with Claude. Connect your Deep Thought account in one click.</p>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center">
+      <a href="${CLAUDE_LISTING}" target="_blank" rel="noopener" data-lead-cta="home-claude-connect" style="display:inline-block; background:var(--color-accent); color:#fff; font-weight:700; font-size:16px; text-decoration:none; border-radius:12px; padding:12px 20px">Connect to Claude</a>
+      <a href="claude-connector.html" style="font-size:15px; font-weight:600; color:var(--color-accent); text-decoration:none">How it works &rarr;</a>
+    </div>
+  </div>
+</section>`;
+}
+
 /** Insert the lead band after the first section (the hero) of a page body. */
 export function afterHero(html, section, label) {
   const at = html.indexOf("</section>");
