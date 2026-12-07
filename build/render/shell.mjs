@@ -144,28 +144,29 @@ export const BASE_SCOPE = {
  * drawer — otherwise phone visitors would never see it.
  */
 const APP_URL = "https://deepthought.adops.rocks/";
-// CRO 2026-10-01: the main button is the Second Opinion form, not the app login. Cold visitors
-// can't use the app; existing clients find it under "Log in". Booking a call is the third option.
-const CTA_LABEL = "Free Second Opinion";
-const LEAD_URL = "second-opinion.html";
+// 2026-12-07 (Shajan): the header button is "Log in" (the app). Login was hard to find, and
+// "Free Second Opinion" doubled up with the free media plan, which is now the lead offer: it takes
+// the quiet text-link spot where "Log in" used to be. Supersedes CRO 2026-10-01 (Second Opinion button).
+const CTA_LABEL = "Log in";
+const PLAN_URL = "digital-media-plan-builder.html";
 
 const CTA_DESKTOP =
-  `<a href="${LEAD_URL}" data-lead-cta="header" style="display:inline-flex; align-items:center; justify-content:center; ` +
+  `<a href="${APP_URL}" data-login-cta="header" style="display:inline-flex; align-items:center; justify-content:center; ` +
   `box-sizing:border-box; height:40px; padding:0 20px; border-radius:var(--radius-button); ` +
   `background:var(--f42-gradient-button); color:var(--text-on-brand); font-family:var(--font-body); ` +
   `font-size:14.5px; font-weight:700; letter-spacing:-0.01em; text-decoration:none; white-space:nowrap; ` +
   `box-shadow:var(--shadow-button)">${CTA_LABEL}</a>`;
 
 const CTA_DRAWER =
-  `<a href="${LEAD_URL}" data-lead-cta="drawer" style="display:block; margin-top:14px; text-align:center; font-size:16px; ` +
+  `<a href="${APP_URL}" data-login-cta="drawer" style="display:block; margin-top:14px; text-align:center; font-size:16px; ` +
   `font-weight:700; color:#fff; text-decoration:none; background:var(--f42-gradient-button); ` +
   `border-radius:12px; padding:15px 20px; box-shadow:0 10px 24px rgba(0,102,255,0.22)">${CTA_LABEL}</a>`;
 
 const DEMO_ORANGE = "#C2410C";
 
-// Secondary: phone and booking as quiet text links, app login quieter still.
+// Secondary: the free media plan and the phone number as text links.
 const DEMO_DESKTOP =
-  `<a href="${APP_URL}" style="font-size:14px; font-weight:500; color:var(--text-muted); text-decoration:none; white-space:nowrap">Log in</a>` +
+  `<a href="${PLAN_URL}" data-lead-cta="header" style="font-size:14.5px; font-weight:600; color:var(--f42-primary-blue); text-decoration:none; white-space:nowrap">Free media plan</a>` +
   `<a href="tel:+17702999583" style="font-size:14.5px; font-weight:700; color:var(--text-heading); text-decoration:none; white-space:nowrap">770-299-9583</a>`;
 
 const DEMO_DRAWER =
@@ -173,7 +174,7 @@ const DEMO_DRAWER =
   `font-weight:700; color:var(--f42-primary-blue); text-decoration:none; background:#fff; border:1.5px solid var(--f42-primary-blue); ` +
   `border-radius:12px; padding:14px 20px">Call 770-299-9583</a>` +
   `\n        <a href="book-a-demo.html" style="display:block; margin-top:10px; text-align:center; font-size:15px; font-weight:600; color:var(--f42-primary-blue); text-decoration:none; padding:8px">Book a call</a>` +
-  `\n        <a href="${APP_URL}" style="display:block; margin-top:2px; text-align:center; font-size:14px; color:var(--text-muted); text-decoration:none; padding:6px">Log in</a>`;
+  `\n        <a href="${PLAN_URL}" data-lead-cta="drawer" style="display:block; margin-top:2px; text-align:center; font-size:15px; font-weight:600; color:var(--f42-primary-blue); text-decoration:none; padding:6px">Get a free media plan</a>`;
 
 /**
  * Logo (2026-10-09). The wordmark is "deepth" + an SVG ring + "ught", and the ring was labelled
@@ -327,7 +328,7 @@ ${helmet}
 <style>${COMPONENT_CSS}
 [data-hdr-drawer]{display:none}
 html[data-nav-open] [data-hdr-drawer]{display:block}
-/* 2026-10-02: the header (logo, 7 links, Log in, phone, Second Opinion button) needs ~1,260px.
+/* 2026-10-02: the header (logo, 7 links, Free media plan, phone, Log in button) needs ~1,260px.
    Between 1025 and 1279px the button was cut off, so those widths use the menu drawer too. */
 @media (min-width:1025px) and (max-width:1279px){
   [data-hdr-bar]{padding-left:20px!important;padding-right:20px!important;gap:16px!important}
