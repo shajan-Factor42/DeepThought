@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.shajan-Factor42/deep-thought-marketing",
   "title": "Deep Thought Marketing",
-  "description": "Done-for-you digital marketing for small businesses: plan, launch and manage ads across 22 channels.",
-  "version": "1.0.1",
+  "description": "AI-driven ads management for small businesses: plan, launch and manage ads across 22 channels.",
+  "version": "1.0.2",
   "websiteUrl": "https://deepthought.marketing/claude-connector.html",
   "icons": [
     {

@@ -124,7 +124,7 @@ const PAGES = [
   { file: "about.html", title: "About | DeepThought", description: "Why DeepThought exists: professional advertising for local businesses, run for you, at a fraction of the cost of an agency.",
     transform: aboutPage },
   // Our story (2026-10-04): founder story + photo, linked from About. Noindex by Shajan's request.
-  { file: "our-story.html", src: "about.html", title: "Our Story | DeepThought", description: "How DeepThought started: founder Shajan Thomas built a done-for-you advertising service so local businesses get professional ads at a fraction of the cost.",
+  { file: "our-story.html", src: "about.html", title: "Our Story | DeepThought", description: "How DeepThought started: founder Shajan Thomas built an AI-driven ads management service so local businesses get professional ads at a fraction of the cost.",
     transform: ourStoryPage, noindex: true },
   { file: "case-studies.html", title: "Case Studies | DeepThought", description: "How local businesses run campaigns with Deep Thought." },
   { file: "media-kit.html", title: "Media Kit | DeepThought", description: "Brand assets, logos and product screenshots." },
@@ -236,7 +236,7 @@ for (const def of PAGES) {
   if (def.file === "index.html" && aeo.products) {
     jsonld.push({
       "@context": "https://schema.org", "@type": "Service", "@id": `${SITE}/#service`,
-      name: "Done-for-you digital advertising management", serviceType: "Paid media management",
+      name: "AI-driven digital advertising management", serviceType: "Paid media management",
       provider: { "@id": `${SITE}/#organization` },
       areaServed: { "@type": "Country", name: "United States" },
       audience: { "@type": "BusinessAudience", name: "Small and medium businesses" },

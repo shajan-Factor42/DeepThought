@@ -1,6 +1,6 @@
 # DeepThought
 
-> DeepThought is a done-for-you digital advertising service for small and medium businesses.
+> DeepThought is an AI-driven ads management service for small and medium businesses.
 > We plan, buy, launch and manage your ads across 22 advertising products: search, social,
 > streaming TV, video, display, audio, email, direct mail, local and retail media.
 > Our AI recommends channels, budgets and audiences, drafts the ad creative, and writes
