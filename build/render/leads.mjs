@@ -199,10 +199,12 @@ export function claudeHeroBadge(html) {
   const mark = html.indexOf('text-transform:uppercase; color:#7DD3FC">');
   const at = mark === -1 ? -1 : html.lastIndexOf("<div", mark);
   if (at === -1) throw new Error("index: hero eyebrow not found — site.zip changed");
-  const pill = `<a href="${CLAUDE_LISTING}" target="_blank" rel="noopener" data-lead-cta="hero-claude-connect" class="dt-claude-pill" style="display:inline-flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 26px; padding:7px 8px 7px 16px; border-radius:999px; background:rgba(255,255,255,0.10); border:1px solid rgba(125,211,252,0.55); box-shadow:0 0 0 4px rgba(0,98,255,0.18); color:#fff; text-decoration:none; font-size:15.5px; font-weight:600; line-height:1.3">
+  // 2026-12-07 (Shajan): the pill opens our how-to page first (what it does, how to connect); that page
+  // links on to the Claude directory listing. It used to jump straight to the listing.
+  const pill = `<a href="claude-connector.html" data-lead-cta="hero-claude-connect" class="dt-claude-pill" style="display:inline-flex; flex-wrap:wrap; align-items:center; gap:10px; margin:0 0 26px; padding:7px 8px 7px 16px; border-radius:999px; background:rgba(255,255,255,0.10); border:1px solid rgba(125,211,252,0.55); box-shadow:0 0 0 4px rgba(0,98,255,0.18); color:#fff; text-decoration:none; font-size:15.5px; font-weight:600; line-height:1.3">
     <span style="background:#7DD3FC; color:#0A0F1E; font-size:11.5px; font-weight:800; letter-spacing:0.08em; text-transform:uppercase; border-radius:999px; padding:4px 9px">New</span>
     <span>Run your ads from Claude</span>
-    <span style="background:var(--color-accent, #0062FF); color:#fff; border-radius:999px; padding:7px 14px; font-weight:700; white-space:nowrap">Connect to Claude &rarr;</span>
+    <span style="background:var(--color-accent, #0062FF); color:#fff; border-radius:999px; padding:7px 14px; font-weight:700; white-space:nowrap">See how it works &rarr;</span>
   </a>
   <style>.dt-claude-pill:hover{background:rgba(255,255,255,0.16) !important}</style>
   `;

@@ -4,7 +4,7 @@ seoTitle: "Deep Thought Connector for Claude: Setup and Help"
 crumb: "Deep Thought for Claude"
 slug: claude-connector
 eyebrow: "Connector"
-updated: 2026-11-05
+updated: 2026-12-07
 published: 2026-11-03
 description: "How to add the Deep Thought connector to Claude, what it can do, how campaign review and payment work, and how to fix common sign-in problems."
 dek: "Ask Claude for a media plan, turn it into a campaign, and check on your ads, all in plain English. Here's how to set it up and what each part does."
@@ -37,7 +37,7 @@ The Deep Thought connector lets you run your advertising from a conversation wit
 
 ## How to add it to Claude
 
-Deep Thought is listed in Claude's directory.
+Deep Thought is listed in Claude's directory. **[Open Deep Thought in Claude's directory →](https://claude.ai/plugins/id/plugin_01CRQz5LuKmijJNKgrcQjV27)**
 
 1. Open [Deep Thought Digital Marketing in Claude's directory](https://claude.ai/plugins/id/plugin_01CRQz5LuKmijJNKgrcQjV27) (or search the directory for "Deep Thought Digital Marketing").
 2. Select **Connect**.
