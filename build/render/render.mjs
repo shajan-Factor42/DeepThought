@@ -50,7 +50,7 @@ function run(script, extra = []) {
 
 await mkdir(OUT, { recursive: true });
 await run("render-core.mjs");
-await run("render-counties.mjs");
+await run("render-counties.mjs", ["--content", join(CONTENT, "local")]);
 await run("render-states.mjs");
 await run("render-industries.mjs");
 await run("render-blog.mjs", ["--content", join(CONTENT, "blog")]);

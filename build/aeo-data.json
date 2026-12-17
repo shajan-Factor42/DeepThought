@@ -305,8 +305,8 @@
     {
       "from": "our platform builds and launches the campaign in under a minute and manages it continuously, with a named marketing expert for strategy.",
       "to": "our AI recommends the channels, budget and audiences, drafts the ads and manages the campaign continuously, with a named marketing expert for strategy.",
-      "note": "2026-09-26 claim cleanup: retired prompt-to-campaign / 60-second / rate-card / own-accounts / media-included / 30+ channels copy — county comparison copy",
-      "min": 6282
+      "note": "2026-09-26 claim cleanup: retired prompt-to-campaign / 60-second / rate-card / own-accounts / media-included / 30+ channels copy — county comparison copy | 2026-12-07: -2 for Gwinnett hand-written copy.",
+      "min": 6280
     },
     {
       "from": "our platform builds and launches in under a minute and manages continuously, with a named expert for strategy.",
@@ -329,14 +329,14 @@
     {
       "from": "published on our rate card rather than quoted per client.",
       "to": "and your exact price comes from a short call.",
-      "note": "2026-09-26 claim cleanup: retired prompt-to-campaign / 60-second / rate-card / own-accounts / media-included / 30+ channels copy — county/state FAQ, visible + schema",
-      "min": 6382
+      "note": "2026-09-26 claim cleanup: retired prompt-to-campaign / 60-second / rate-card / own-accounts / media-included / 30+ channels copy — county/state FAQ, visible + schema | 2026-12-07: -2 for Gwinnett hand-written copy.",
+      "min": 6380
     },
     {
       "from": "rather than a physical office — campaigns publish in under a minute and are managed continuously.",
       "to": "rather than a physical office — campaigns go live as soon as possible and are managed continuously.",
-      "note": "2026-09-26 claim cleanup: retired prompt-to-campaign / 60-second / rate-card / own-accounts / media-included / 30+ channels copy — county FAQ, visible + schema",
-      "min": 6382
+      "note": "2026-09-26 claim cleanup: retired prompt-to-campaign / 60-second / rate-card / own-accounts / media-included / 30+ channels copy — county FAQ, visible + schema | 2026-12-07: -2 for Gwinnett hand-written copy.",
+      "min": 6380
     },
     {
       "from": "You keep your own ad accounts, your own creative and your own data. ",
@@ -413,8 +413,8 @@
       "files": [
         "digital-marketing-gwinnett-county-ga.html"
       ],
-      "note": "2026-09-26 claim cleanup: retired prompt-to-campaign / 60-second / rate-card / own-accounts / media-included / 30+ channels copy",
-      "min": 2
+      "note": "2026-09-26 claim cleanup: retired prompt-to-campaign / 60-second / rate-card / own-accounts / media-included / 30+ channels copy | 2026-12-07: Gwinnett now uses hand-written copy (content/local/gwinnett-county-ga.md), so this text no longer appears; min 0.",
+      "min": 0
     },
     {
       "from": "For small and medium businesses</div>",
@@ -788,8 +788,8 @@
     {
       "from": "Management runs about half a comparable agency retainer, and your exact price",
       "to": "Management costs a fraction of a comparable agency retainer, and your exact price",
-      "min": 6382,
-      "note": "2026-09-27 pricing wording: 'a fraction of the cost' replaces 'about half' (SEO chat decision)"
+      "min": 6380,
+      "note": "2026-09-27 pricing wording: 'a fraction of the cost' replaces 'about half' (SEO chat decision) | 2026-12-07: -2 for Gwinnett hand-written copy."
     },
     {
       "from": "Priced per product. About half what an agency charges.</h1>",

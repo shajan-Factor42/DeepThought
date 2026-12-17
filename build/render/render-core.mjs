@@ -25,7 +25,7 @@ import { join, resolve as resolvePath } from "node:path";
 import { pathToFileURL } from "node:url";
 import { render, templateFrom, findBlock } from "./dc.mjs";
 import { loadShell, page, SITE, BASE_SCOPE, esc } from "./shell.mjs";
-import { leadSection, secondOpinionPage, afterHero, heroCta, claudeHeroBadge } from "./leads.mjs";
+import { leadSection, secondOpinionPage, SECOND_OPINION_FAQ, afterHero, heroCta, claudeHeroBadge } from "./leads.mjs";
 import { adPlanPage, AD_PLAN_FAQ } from "./adplan.mjs";
 import { aboutPage, ourStoryPage, aboutJsonLd } from "./about.mjs";
 
@@ -127,14 +127,14 @@ const PAGES = [
   { file: "our-story.html", src: "about.html", title: "Our Story | DeepThought", description: "How DeepThought started: founder Shajan Thomas built an AI-driven ads management service so local businesses get professional ads at a fraction of the cost.",
     transform: ourStoryPage, noindex: true },
   { file: "case-studies.html", title: "Case Studies | DeepThought", description: "How local businesses run campaigns with Deep Thought." },
-  { file: "media-kit.html", title: "Media Kit | DeepThought", description: "Brand assets, logos and product screenshots." },
+  { file: "media-kit.html", title: "Media Kit | DeepThought", description: "Deep Thought media kit: logos, brand colors, product screenshots and a short company description for press, partners and directory listings." },
   { file: "contact.html", title: "Contact | DeepThought", description: "Talk to Deep Thought about your market and your budget." },
   { file: "book-a-demo.html", title: "Book a Demo | DeepThought", description: "Book a free 15-minute call. See how DeepThought would run your ads, and what it would cost for your business.",
     transform: bookingPage },
   // Lead capture (CRO, 2026-10-01): Second Opinion form after the hero on home and pricing,
   // and its own page built from the contact template. Endpoint: aeo-data.json leads.endpoint.
   { file: "second-opinion.html", src: "contact.html", title: "Free Second Opinion on Your Marketing | DeepThought",
-    description: "Send three details and a real person reviews your ads and calls you back with a plain-English answer on what's working and what it should cost. Free, no contract.",
+    description: "Get a free second opinion on your marketing and ads. A real person checks what's working, what's wasting money and what it should cost. No contract.",
     transform: (b) => secondOpinionPage(b, LEADS_EP) },
   // Digital media plan builder (2026-10-15): chat ("Ask Deep Thought") or form in, a starting channel
   // mix out, from the chat relay's /plan-chat and /plan routes. (Briefly live as ad-plan.html on 2026-10-15; that address was retired.)
@@ -259,6 +259,16 @@ for (const def of PAGES) {
     jsonld.push({
       "@context": "https://schema.org", "@type": "FAQPage",
       mainEntity: aeo.faq.map((f) => ({
+        "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a },
+      })),
+    });
+  }
+
+  // Second Opinion FAQ (SEO chat, 2026-12-17): same list as the visible questions on the page.
+  if (def.file === "second-opinion.html") {
+    jsonld.push({
+      "@context": "https://schema.org", "@type": "FAQPage",
+      mainEntity: SECOND_OPINION_FAQ.map((f) => ({
         "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a },
       })),
     });

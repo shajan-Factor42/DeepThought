@@ -173,8 +173,69 @@ export function secondOpinionPage(html, endpoint) {
   html = html.slice(0, f0) + leadForm(endpoint, "second-opinion-page", { heading: "Three quick details", intro: "Takes about 30 seconds. We'll call you back.", bare: true }) + html.slice(f1 + "</form>".length);
   swap('text-transform:uppercase; color:var(--text-muted)">Contact</div>',
     'text-transform:uppercase; color:var(--color-accent)">Free Second Opinion</div>', "eyebrow");
-  return html;
+  // SEO chat, 2026-12-17: the page was 319 words and ranked ~73 for "second opinion marketing".
+  // Add what the review covers, how it works, who it's for, and the FAQ (also sent as FAQPage schema).
+  const ft = html.indexOf("<footer");
+  if (ft === -1) throw new Error("second-opinion: footer not found — site.zip changed");
+  return html.slice(0, ft) + SECOND_OPINION_MORE + "\n" + html.slice(ft);
 }
+
+/** Questions shown on second-opinion.html and sent as its FAQPage schema (render-core.mjs). */
+export const SECOND_OPINION_FAQ = [
+  { q: "Is the Second Opinion really free?",
+    a: "Yes. There is no cost, no contract and no obligation. If what you run today is working, we'll tell you that too." },
+  { q: "What do I need to send?",
+    a: "Just your name, phone number and business to start. If you already run ads, it helps to have your latest report or read-only access to your ad accounts ready. Read-only access lets us look without changing anything, and we'll explain how to share it when we call." },
+  { q: "Do I have to switch to Deep Thought?",
+    a: "No. Many owners keep their current agency or freelancer and use what we find to ask better questions. If you'd like us to run your ads, we can talk about that, but it's your call." },
+  { q: "What if I'm not running ads yet?",
+    a: "Send us what you're planning, or a proposal someone has sent you, and we'll tell you whether the budget and channels make sense for your business. You can also start with our free media plan builder." },
+  { q: "Who looks at my marketing?",
+    a: "A real person on the Deep Thought team, based in Gwinnett County, GA. It isn't an automated score or a generic report." },
+];
+
+const SO_H2 = "font-family:var(--font-display); font-size:32px; font-weight:800; letter-spacing:-0.025em; line-height:1.15; color:var(--text-heading); margin:0 0 18px";
+const SO_P = "font-size:16.5px; line-height:1.65; color:var(--text-body); margin:0";
+const SO_LINK = "color:var(--color-accent); font-weight:600";
+const soCard = (h, p) => `<div style="background:var(--f42-white); border:1px solid var(--border-subtle); border-radius:16px; padding:22px 22px 20px">
+      <h3 style="font-family:var(--font-display); font-size:19px; font-weight:800; color:var(--text-heading); margin:0 0 8px">${h}</h3>
+      <p style="font-size:15.5px; line-height:1.6; color:var(--text-body); margin:0">${p}</p></div>`;
+
+const SECOND_OPINION_MORE = `
+<section style="max-width:1100px; margin:0 auto; padding:24px 40px 40px">
+  <h2 style="${SO_H2}">What a Second Opinion covers</h2>
+  <p style="${SO_P}; max-width:760px; margin-bottom:24px">A second opinion on your marketing is a plain-English check of what you pay for and what you get back. Here's what we look at.</p>
+  <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px">
+    ${soCard("Where your money goes", `How much of what you pay actually reaches Google, Facebook and the other platforms, and how much goes to fees. Our guide to the <a href="blog-working-media-ratio.html" style="${SO_LINK}">working media ratio</a> explains why it matters.`)}
+    ${soCard("What's working", "Which campaigns and channels bring calls, leads and booked jobs, and which only bring clicks.")}
+    ${soCard("What's wasting money", "Common leaks, like ads showing outside your service area, searches that don't fit your business, and campaigns nobody has touched in months.")}
+    ${soCard("Who owns your accounts", `Whether your ad accounts, data and website are in your name. Here's <a href="blog-who-owns-your-ad-accounts.html" style="${SO_LINK}">why ownership matters</a>.`)}
+    ${soCard("What it should cost", "A straight answer on what a setup like yours should cost for your area and goals.")}
+  </div>
+</section>
+<section style="max-width:1100px; margin:0 auto; padding:24px 40px 40px; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:40px">
+  <div>
+    <h2 style="${SO_H2}">How it works</h2>
+    <ol style="${SO_P}; padding-left:22px">
+      <li style="margin:0 0 12px"><strong>Send three details.</strong> Your name, phone and business. It takes about 30 seconds.</li>
+      <li style="margin:0 0 12px"><strong>We call you back.</strong> We reply within 24 hours. If you run ads, have your latest report or account access handy.</li>
+      <li style="margin:0"><strong>You get a plain answer.</strong> What's working, what's wasting money and what it should cost. What you do next is up to you.</li>
+    </ol>
+  </div>
+  <div>
+    <h2 style="${SO_H2}">Who it's for</h2>
+    <ul style="${SO_P}; padding-left:22px">
+      <li style="margin:0 0 12px">Businesses running Google, Facebook or other ads now, with an agency, a freelancer or on their own. Not sure? Here's <a href="blog-is-your-provider-working.html" style="${SO_LINK}">how to tell if your provider is working</a>.</li>
+      <li style="margin:0 0 12px">Businesses about to start, who want a sanity check on a budget or a proposal. These are the <a href="blog-red-flags-in-a-proposal.html" style="${SO_LINK}">red flags to look for</a>.</li>
+      <li style="margin:0">Owners who get a monthly report and aren't sure what it means.</li>
+    </ul>
+  </div>
+</section>
+<section style="max-width:1100px; margin:0 auto; padding:24px 40px 72px">
+  <h2 style="${SO_H2}">Questions about the Second Opinion</h2>
+  ${SECOND_OPINION_FAQ.map((f) => `<h3 style="font-family:var(--font-display); font-size:20px; font-weight:800; color:var(--text-heading); margin:24px 0 8px">${esc(f.q)}</h3>
+  <p style="${SO_P}; max-width:820px">${esc(f.a).replace("free media plan builder", '<a href="digital-media-plan-builder.html" style="' + SO_LINK + '">free media plan builder</a>')}</p>`).join("\n  ")}
+</section>`;
 
 /** Home hero: the main button becomes the Second Opinion (the form), not "Book a free demo". */
 export function heroCta(html) {

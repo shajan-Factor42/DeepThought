@@ -191,7 +191,7 @@ async function writeIndex({ file, selected, list, title, description }) {
 
 await writeIndex({
   file: "blog.html", selected: "All", list: posts,
-  title: "Blog | DeepThought",
+  title: "Small Business Marketing Blog | DeepThought",
   description: "Benchmarks, pricing teardowns and operating playbooks from the team that runs campaigns across every channel.",
 });
 

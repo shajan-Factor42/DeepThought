@@ -17,12 +17,42 @@ import { join, resolve as resolvePath } from "node:path";
 import { pathToFileURL } from "node:url";
 import { render, templateFrom, esc } from "./dc.mjs";
 import { loadShell, page, SITE, BASE_SCOPE } from "./shell.mjs";
+import { parseFrontmatter } from "./content.mjs";
 
 const args = process.argv.slice(2);
 const arg = (n, d) => { const i = args.indexOf("--" + n); return i === -1 ? d : args[i + 1]; };
 const SRC = resolvePath(arg("src", "dist"));
 const OUT = resolvePath(arg("out", "_site"));
 const LIMIT = Number(arg("limit", 0));
+const LOCAL = resolvePath(arg("content", "content/local"));
+
+/**
+ * Hand-written county copy (added 2026-12-07, SEO). content/local/<slug>.md replaces the generated
+ * lede, sections, FAQ, title and description for that county. Frontmatter: title, description,
+ * lede, faq (q/a). Body: "## " headings, blank-line paragraphs, plain text (the template escapes
+ * HTML, so no links or markdown). Gwinnett is the first; any of the 14 indexed counties can follow.
+ */
+async function localCopy(slug) {
+  let src;
+  try { src = await readFile(join(LOCAL, `${slug}.md`), "utf8"); } catch { return null; }
+  const { data, body } = parseFrontmatter(src, `${slug}.md`);
+  const sections = [];
+  for (const raw of body.split(/\r?\n\r?\n+/)) {
+    const chunk = raw.trim().replace(/\s*\n\s*/g, " ");
+    if (!chunk) continue;
+    const h = /^##\s+(.*)$/.exec(chunk);
+    if (h) { sections.push({ h: h[1].trim(), p: [] }); continue; }
+    if (!sections.length) throw new Error(`${slug}.md: text before the first "## " heading`);
+    sections[sections.length - 1].p.push(chunk.replace(/\*\*/g, ""));
+  }
+  for (const k of ["title", "description", "lede"]) if (!data[k]) throw new Error(`${slug}.md: missing ${k}`);
+  if (data.title.length > 60) throw new Error(`${slug}.md: title over 60 characters`);
+  if (data.description.length > 160) throw new Error(`${slug}.md: description over 160 characters`);
+  // Optional newer population figure; it updates the stat strip for this county.
+  if (data.population) FACTS[slug] = { ...FACTS[slug], population: Number(data.population), populationYear: data.populationYear };
+  return { title: data.title, description: data.description, lede: data.lede, sections, faq: Array.isArray(data.faq) ? data.faq : [] };
+}
+let localCount = 0;
 
 // EXCEPTION 1: the testimonial block. Every county page generated a named customer quote from
 // a pool of invented first names, surnames and business suffixes, seeded by the county slug.
@@ -211,7 +241,9 @@ for (const slug of slugs) {
   const county = buildCounty(slug);
   if (!county) { skipped.push(slug); continue; }
 
-  const copy = countyCopy.copyFor(county);
+  const local = await localCopy(slug);
+  if (local) localCount++;
+  const copy = local || countyCopy.copyFor(county);
   const scope = {
     ...BASE_SCOPE,
     county,
@@ -257,10 +289,10 @@ for (const slug of slugs) {
   body = fixPlace(body);
   // Shortened 2026-09-26 (SEO): the old "| Digital Marketing Agency |" middle pushed titles to
   // ~80 characters, past where Google truncates.
-  const title = `Digital Marketing in ${place}, ${county.state} | DeepThought`;
+  const title = local ? local.title : `Digital Marketing in ${place}, ${county.state} | DeepThought`;
   // Shortened 2026-10-02 (SEO): the old template ran 175-199 characters on every county page,
   // past where Google cuts descriptions off (~160).
-  const description = `Digital marketing in ${place}, ${county.stateName}: search, social, streaming TV and display ads for local businesses, at a fraction of agency cost.`;
+  const description = local ? local.description : `Digital marketing in ${place}, ${county.stateName}: search, social, streaming TV and display ads for local businesses, at a fraction of agency cost.`;
 
   // FAQPage ships as its own top-level block rather than nested under Service.mainEntity.
   // Google documents FAQPage as a page-level type; nesting it inside another entity is a
@@ -294,7 +326,7 @@ for (const slug of slugs) {
   written++;
 }
 
-console.log(`render-counties: ${written} pages written (${indexedCount} indexed, ${written - indexedCount} noindex)`);
+console.log(`render-counties: ${localCount} with hand-written copy; ${written} pages written (${indexedCount} indexed, ${written - indexedCount} noindex)`);
 if (!LIMIT && indexedCount !== INDEXED_COUNTIES.size) console.error(`FAIL: ${INDEXED_COUNTIES.size - indexedCount} indexed county slug(s) matched no page`);
 if (holes) console.error(`FAIL: ${holes} page(s) still contain {{ }} holes`);
 if (skipped.length) console.error(`FAIL: ${skipped.length} slug(s) produced no county: ${skipped.slice(0, 5).join(", ")}`);
